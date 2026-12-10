@@ -188,3 +188,14 @@ test("UI-7: the help button opens a how-to-play tooltip that closes three ways",
   await expect(tip).toBeHidden();
   await expect(help).toHaveAttribute("aria-expanded", "false");
 });
+
+test("UI-8: the help tooltip credits the author with a portfolio link", async ({ page }) => {
+  await freshGame(page);
+  await page.getByRole("button", { name: "How to play" }).click();
+  const link = page.getByTestId("help-tooltip").getByRole("link", { name: "Chris Ghyzel" });
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute("href", "https://cghyzel.github.io/");
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", /noopener/);
+  await expect(page.getByTestId("help-tooltip")).toContainText("Made by Chris Ghyzel");
+});

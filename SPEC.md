@@ -165,6 +165,8 @@ undone when the player gets back outside.
   grass, a grass streak speeds growth, and skipping grass brings winter until the
   player gets back outside. The tooltip closes when the button is pressed again, on
   Escape, or on a tap anywhere outside it.
+- **UI-8 Credit.** The help tooltip ends with "Made by Chris Ghyzel", linking to
+  `https://cghyzel.github.io/` in a new tab (`rel="noopener"`).
 
 ## 8. Installable app (PWA)
 

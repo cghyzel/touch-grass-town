@@ -505,3 +505,15 @@ dialog::backdrop {
 .update-banner[hidden] {
   display: none;
 }
+.help-tooltip .credit {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px dotted var(--line);
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.help-tooltip .credit a {
+  color: var(--accent);
+  font-weight: 700;
+}
