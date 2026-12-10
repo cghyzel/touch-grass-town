@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  applyDecay,
-  applyWinterUpkeep,
-  changeWarmth,
-  seasonMultiplier,
-  seasonOf,
-} from "../../src/core/seasons";
-import { activeCount } from "../../src/core/buildings";
+import { applyDecay, changeWarmth, seasonMultiplier, seasonOf } from "../../src/core/seasons";
 import { submitGrassPhoto } from "../../src/core/grass-rules";
 import { endBreakEarly, startFocus } from "../../src/core/timer";
 import { advance } from "../../src/core/tick";
@@ -29,37 +22,23 @@ describe("Seasons and Warmth", () => {
     expect(s.warmth).toBe(0);
   });
 
-  it("SEA-2: warmth decays 1 per 12 game minutes, slowed by parks", () => {
+  it("SEA-2: warmth decays 1 per 12 game minutes in every phase", () => {
     const s = game();
     applyDecay(s, 12, T0);
     expect(s.warmth).toBeCloseTo(59);
-    const p = game();
-    give(p, "park", 2);
-    applyDecay(p, 12, T0);
-    expect(p.warmth).toBeCloseTo(60 - 0.7);
+    const f = game();
+    startFocus(f, T0, clock);
+    advance(f, T0 + 24 * MIN, clock);
+    expect(f.warmth).toBeCloseTo(58);
   });
 
-  it("SEA-3: an accepted grass photo gives warmth, streak and sunlight", () => {
+  it("SEA-3: an accepted grass photo gives warmth, streak and grass count", () => {
     const s = inBreak();
     s.warmth = 60;
-    expect(submitGrassPhoto(s, photo(), T0 + 26 * MIN)).toEqual({
-      ok: true,
-      warmth: 25,
-      sunlight: 1,
-    });
+    expect(submitGrassPhoto(s, photo(), T0 + 26 * MIN)).toEqual({ ok: true, warmth: 25 });
     expect(s.warmth).toBe(85);
     expect(s.streak).toBe(1);
-    expect(s.res.sunlight).toBe(1);
-
-    const t = inBreak();
-    t.streak = 2;
-    submitGrassPhoto(t, photo(), T0 + 26 * MIN);
-    expect(t.res.sunlight).toBe(2);
-
-    const u = inBreak();
-    u.streak = 8;
-    submitGrassPhoto(u, photo(), T0 + 26 * MIN);
-    expect(u.res.sunlight).toBe(3);
+    expect(s.grassTouched).toBe(1);
   });
 
   it("SEA-4: a break that ends without grass costs warmth and the streak", () => {
@@ -81,7 +60,7 @@ describe("Seasons and Warmth", () => {
     expect(u.streak).toBe(1);
   });
 
-  it("SEA-5: seasons follow warmth thresholds", () => {
+  it("SEA-5: seasons follow warmth thresholds with growth multipliers", () => {
     expect(seasonOf(76)).toBe("summer");
     expect(seasonOf(75)).toBe("spring");
     expect(seasonOf(55)).toBe("spring");
@@ -93,41 +72,21 @@ describe("Seasons and Warmth", () => {
     expect(seasonMultiplier("spring")).toBe(1);
     expect(seasonMultiplier("autumn")).toBe(1);
     expect(seasonMultiplier("winter")).toBe(0.5);
-    expect(seasonMultiplier("deep")).toBe(0.5);
+    expect(seasonMultiplier("deep")).toBe(0);
   });
 
-  it("SEA-6: in winter huts burn wood, and without wood people leave", () => {
+  it("SEA-6: deep winter freezes the newest building, then one every 30 minutes", () => {
     const s = game();
-    give(s, "hut");
-    s.warmth = 30;
-    s.res.wood = 10;
-    s.res.population = 4;
-    applyWinterUpkeep(s, 1);
-    expect(s.res.wood).toBeCloseTo(9);
-    expect(s.res.population).toBe(4);
-    s.res.wood = 0.5;
-    applyWinterUpkeep(s, 1);
-    expect(s.res.wood).toBe(0);
-    expect(s.res.population).toBeCloseTo(3.5);
-
-    const warm = game();
-    applyWinterUpkeep(warm, 10);
-    expect(warm.res.wood).toBe(20);
-  });
-
-  it("SEA-7: deep winter freezes the newest building, then one every 30 minutes", () => {
-    const s = game();
-    give(s, "lumber");
-    give(s, "market");
+    give(s, "well");
+    give(s, "smithy");
     s.warmth = 12;
     changeWarmth(s, -3, T0);
     expect(s.frozen).toEqual([3]);
-    expect(activeCount(s, "market")).toBe(0);
     for (let i = 0; i < 30; i++) applyDecay(s, 1, T0);
     expect(s.frozen).toEqual([3, 2]);
   });
 
-  it("SEA-7: the first hut never freezes", () => {
+  it("SEA-6: the first cottage never freezes", () => {
     const s = game();
     s.warmth = 5;
     s.frozen = [1];
@@ -135,28 +94,27 @@ describe("Seasons and Warmth", () => {
     expect(s.frozen).toEqual([1]);
   });
 
-  it("SEA-8: reaching 35 warmth thaws everything and ends hardship", () => {
+  it("SEA-7: reaching 35 warmth thaws everything and ends hardship", () => {
     const s = game();
-    give(s, "hut");
-    give(s, "well");
+    give(s, "cottage");
     s.warmth = 20;
     s.frozen = [1];
     s.damaged = [2];
-    s.wellsFrozen = true;
+    s.fever = true;
     changeWarmth(s, 15, T0);
     expect(s.frozen).toEqual([]);
     expect(s.damaged).toEqual([]);
-    expect(s.wellsFrozen).toBe(false);
+    expect(s.fever).toBe(false);
     expect(s.log.at(-1)?.text).toMatch(/thaw/i);
   });
 
-  it("SEA-9: hardship never removes buildings", () => {
+  it("SEA-8: hardship never removes buildings", () => {
     const s = game();
-    give(s, "lumber", 3);
-    const counts = { ...s.buildings };
+    give(s, "cottage", 3);
+    const town = [...s.town];
     s.warmth = 9;
     for (let i = 0; i < 200; i++) applyDecay(s, 1, T0);
     expect(s.frozen.length).toBeGreaterThan(1);
-    expect(s.buildings).toEqual(counts);
+    expect(s.town).toEqual(town);
   });
 });

@@ -73,15 +73,16 @@ describe("Timer", () => {
     expect(s.lastTick).toBe(T0 + 60 * MIN);
   });
 
-  it("TMR-6: abandoning focus gives no bonus, token or completed count", () => {
+  it("TMR-6: abandoning focus gives no bonus or completed count but keeps growth", () => {
     const s = game();
     startFocus(s, T0, clock);
-    advance(s, T0 + 10 * MIN, clock);
+    advance(s, T0 + 4 * MIN, clock);
     abandonFocus(s);
     expect(s.timer.phase).toBe("idle");
-    expect(s.res.focus).toBe(0);
+    expect(s.growth).toBeCloseTo(4);
     expect(s.timer.completedFocus).toBe(0);
     expect(advance(s, T0 + 40 * MIN, clock)).toEqual([]);
+    expect(s.growth).toBeCloseTo(4);
   });
 
   it("TMR-7: durations are configurable, rounded and clamped", () => {
@@ -112,5 +113,16 @@ describe("Timer", () => {
     ]);
     endBreakEarly(s, T0 + 25 * MIN);
     expect(advance(s, T0 + 40 * MIN, clock)).toEqual([]);
+  });
+
+  it("TMR-9: offline simulation is capped at 8 hours but timers still resolve", () => {
+    const s = game();
+    startFocus(s, T0, clock);
+    advance(s, T0 + 24 * 60 * MIN, clock);
+    // 480 game minutes of decay = 40, plus 5 for the missed grass break.
+    expect(s.warmth).toBeCloseTo(60 - 40 - 5, 5);
+    expect(s.timer.phase).toBe("idle");
+    expect(s.timer.completedFocus).toBe(1);
+    expect(s.lastTick).toBe(T0 + 24 * 60 * MIN);
   });
 });

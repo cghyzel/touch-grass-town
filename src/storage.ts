@@ -1,7 +1,5 @@
 import { DEFAULT_SETTINGS, SAVE_VERSION, newGame, type GameState } from "./core/state";
 
-export const SAVE_KEY = "touch-grass-town/save";
-
 export function serialize(s: GameState): string {
   return JSON.stringify(s);
 }
@@ -14,7 +12,18 @@ function isObject(x: unknown): x is Record<string, unknown> {
   return typeof x === "object" && x !== null && !Array.isArray(x);
 }
 
-/** Load a save, filling missing fields from defaults (SAV-2) and surviving corruption (SAV-3). */
+/** Fields carried over from a version 1 save (the old building economy). */
+const V1_KEPT = [
+  "warmth",
+  "streak",
+  "grassHashes",
+  "log",
+  "eventCount",
+  "lastTick",
+  "rng",
+] as const;
+
+/** Load a save, migrating old versions (SAV-2) and surviving corruption (SAV-3). */
 export function deserialize(json: string | null, now: number): GameState {
   let raw: unknown;
   try {
@@ -24,31 +33,27 @@ export function deserialize(json: string | null, now: number): GameState {
   }
   if (!isObject(raw)) return newGame(now, randomSeed());
   const base = newGame(now, typeof raw.rng === "number" ? raw.rng : randomSeed());
-  const merged: GameState = { ...base, ...(raw as Partial<GameState>) };
-  merged.res = { ...base.res, ...(isObject(raw.res) ? raw.res : {}) };
-  merged.buildings = { ...base.buildings, ...(isObject(raw.buildings) ? raw.buildings : {}) };
-  merged.timer = { ...base.timer, ...(isObject(raw.timer) ? raw.timer : {}) };
-  merged.settings = { ...DEFAULT_SETTINGS, ...(isObject(raw.settings) ? raw.settings : {}) };
-  for (const key of ["buildOrder", "frozen", "damaged", "grassHashes", "log"] as const) {
-    if (!Array.isArray(merged[key]))
-      (merged as unknown as Record<string, unknown>)[key] = base[key];
+
+  let src: Record<string, unknown> = raw;
+  if (typeof raw.version === "number" && raw.version < 2) {
+    src = { timer: raw.timer, settings: raw.settings };
+    for (const k of V1_KEPT) if (k in raw) src[k] = raw[k];
   }
+
+  const merged = { ...base } as GameState;
+  for (const key of Object.keys(base) as (keyof GameState)[]) {
+    const v = src[key];
+    if (v === undefined) continue;
+    if (Array.isArray(base[key])) {
+      if (Array.isArray(v)) (merged as unknown as Record<string, unknown>)[key] = v;
+    } else if (isObject(base[key])) {
+      if (isObject(v))
+        (merged as unknown as Record<string, unknown>)[key] = { ...(base[key] as object), ...v };
+    } else if (typeof v === typeof base[key]) {
+      (merged as unknown as Record<string, unknown>)[key] = v;
+    }
+  }
+  merged.settings = { ...DEFAULT_SETTINGS, ...merged.settings };
   merged.version = SAVE_VERSION;
   return merged;
-}
-
-export function loadFromStorage(now: number): GameState {
-  try {
-    return deserialize(localStorage.getItem(SAVE_KEY), now);
-  } catch {
-    return deserialize(null, now);
-  }
-}
-
-export function saveToStorage(s: GameState): void {
-  try {
-    localStorage.setItem(SAVE_KEY, serialize(s));
-  } catch {
-    /* storage full or blocked: keep playing */
-  }
 }

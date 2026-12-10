@@ -1,25 +1,16 @@
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export type Phase = "idle" | "focus" | "break";
-export type BuildingId = "hut" | "farm" | "lumber" | "market" | "well" | "park" | "bakery";
-export const BUILDING_IDS: BuildingId[] = [
-  "hut",
-  "farm",
-  "lumber",
-  "market",
-  "well",
-  "park",
-  "bakery",
-];
-
-export interface Resources {
-  gold: number;
-  wood: number;
-  food: number;
-  population: number;
-  sunlight: number;
-  focus: number;
-}
+export type BuildingId =
+  | "cottage"
+  | "field"
+  | "well"
+  | "windmill"
+  | "smithy"
+  | "tavern"
+  | "market"
+  | "chapel"
+  | "watchtower";
 
 export interface Settings {
   focusMinutes: number;
@@ -48,17 +39,16 @@ export interface LogEntry {
 
 export interface GameState {
   version: number;
-  res: Resources;
-  buildings: Record<BuildingId, number>;
-  /** Town hall tier, 0–3. */
-  townHall: number;
-  /** Every building in the order it was acquired; frozen/damaged refer to indexes here. */
-  buildOrder: BuildingId[];
+  /** Every building in the order it was raised; frozen/damaged refer to indexes here. */
+  town: BuildingId[];
+  /** Growth points saved toward the next building. */
+  growth: number;
   frozen: number[];
   damaged: number[];
-  wellsFrozen: boolean;
+  fever: boolean;
   warmth: number;
   streak: number;
+  grassTouched: number;
   /** Game minutes spent in deep winter since the last freeze. */
   deepMinutes: number;
   timer: TimerState;
@@ -89,15 +79,14 @@ export const DEFAULT_SETTINGS: Settings = {
 export function newGame(now: number, seed: number): GameState {
   return {
     version: SAVE_VERSION,
-    res: { gold: 30, wood: 20, food: 20, population: 2, sunlight: 0, focus: 0 },
-    buildings: { hut: 1, farm: 1, lumber: 0, market: 0, well: 0, park: 0, bakery: 0 },
-    townHall: 0,
-    buildOrder: ["hut", "farm"],
+    town: ["cottage", "field"],
+    growth: 0,
     frozen: [],
     damaged: [],
-    wellsFrozen: false,
+    fever: false,
     warmth: 60,
     streak: 0,
+    grassTouched: 0,
     deepMinutes: 0,
     timer: {
       phase: "idle",
@@ -121,4 +110,9 @@ export const LOG_LIMIT = 100;
 export function addLog(s: GameState, t: number, text: string, kind: LogKind): void {
   s.log.push({ t, text, kind });
   if (s.log.length > LOG_LIMIT) s.log.splice(0, s.log.length - LOG_LIMIT);
+}
+
+/** Is the building at this town index frozen or damaged? */
+export function isDisabled(s: GameState, index: number): boolean {
+  return s.frozen.includes(index) || s.damaged.includes(index);
 }

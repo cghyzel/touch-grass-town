@@ -1,5 +1,5 @@
-import { focusBonus } from "./economy";
 import { changeWarmth } from "./seasons";
+import { addGrowth } from "./town";
 import { addLog, type Clock, type GameState, type Phase, type Settings } from "./state";
 
 export interface PhaseEndedEvent {
@@ -8,6 +8,8 @@ export interface PhaseEndedEvent {
   at: number;
 }
 export type GameEvent = PhaseEndedEvent;
+
+export const FOCUS_BONUS = 5;
 
 export function startFocus(s: GameState, now: number, clock: Clock): void {
   if (s.timer.phase !== "idle") return;
@@ -43,10 +45,8 @@ export function completePhase(s: GameState, clock: Clock): GameEvent {
   const phase = s.timer.phase;
   if (phase === "focus") {
     s.timer.completedFocus += 1;
-    s.res.focus += 1;
-    const bonus = focusBonus(s);
-    s.res.gold += bonus;
-    addLog(s, at, `Focus complete! +1 Focus token, +${bonus} Gold. Now go touch grass.`, "good");
+    addLog(s, at, "Focus complete! +5 growth. Now go touch grass.", "good");
+    addGrowth(s, FOCUS_BONUS, at);
     const isLong = s.timer.completedFocus % s.settings.longBreakEvery === 0;
     s.timer.phase = "break";
     s.timer.startedAt = at;

@@ -8,8 +8,7 @@ export interface PhotoCheck {
   takenAt: number;
 }
 export type RejectReason = "not-break" | "already-accepted" | "too-old" | "not-green" | "duplicate";
-export type PhotoResult =
-  { ok: true; warmth: number; sunlight: number } | { ok: false; reason: RejectReason };
+export type PhotoResult = { ok: true; warmth: number } | { ok: false; reason: RejectReason };
 
 export const PHOTO_SLACK_MS = 30_000;
 export const HASH_MEMORY = 50;
@@ -36,14 +35,8 @@ export function submitGrassPhoto(s: GameState, photo: PhotoCheck, now: number): 
   if (s.grassHashes.length > HASH_MEMORY)
     s.grassHashes.splice(0, s.grassHashes.length - HASH_MEMORY);
   s.streak += 1;
-  const sunlight = 1 + Math.min(2, Math.floor(s.streak / 3));
-  s.res.sunlight += sunlight;
-  addLog(
-    s,
-    now,
-    `You touched grass! +${GRASS_WARMTH} Warmth, +${sunlight} Sunlight (streak ${s.streak}).`,
-    "good",
-  );
+  s.grassTouched += 1;
+  addLog(s, now, `You touched grass! +${GRASS_WARMTH} Warmth (streak ${s.streak}).`, "good");
   changeWarmth(s, GRASS_WARMTH, now);
-  return { ok: true, warmth: GRASS_WARMTH, sunlight };
+  return { ok: true, warmth: GRASS_WARMTH };
 }

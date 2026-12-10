@@ -1,8 +1,7 @@
-import { isDisabled } from "./buildings";
 import { isWinter, seasonOf } from "./seasons";
-import { addLog, type GameState } from "./state";
+import { addLog, isDisabled, type GameState } from "./state";
 
-export type HardshipEvent = "frozenWell" | "sickness" | "collapse";
+export type HardshipEvent = "collapse" | "fever" | "blizzard";
 export const EVENT_CHANCE_PER_MINUTE = 0.05;
 
 /** mulberry32 step; advances the seed stored in the save (EVT-2). */
@@ -19,29 +18,25 @@ export function rollEvents(s: GameState, minutes: number, now: number): void {
   const p = 1 - (1 - EVENT_CHANCE_PER_MINUTE) ** minutes;
   if (nextRandom(s) >= p) return;
   const pick = nextRandom(s);
-  const kind: HardshipEvent = pick < 1 / 3 ? "frozenWell" : pick < 2 / 3 ? "sickness" : "collapse";
-  applyEvent(s, kind, now);
+  applyEvent(s, pick < 1 / 3 ? "collapse" : pick < 2 / 3 ? "fever" : "blizzard", now);
 }
 
 export function applyEvent(s: GameState, kind: HardshipEvent, now: number): void {
-  if (kind === "frozenWell" && s.buildings.well > 0 && !s.wellsFrozen) {
-    s.wellsFrozen = true;
-    s.eventCount++;
-    addLog(s, now, "The wells froze over. No more production bonus until the thaw.", "bad");
-    return;
-  }
+  s.eventCount++;
   if (kind === "collapse") {
-    for (let i = s.buildOrder.length - 1; i >= 1; i--) {
-      if (s.buildOrder[i] === "hut" && !isDisabled(s, i)) {
+    for (let i = s.town.length - 1; i >= 1; i--) {
+      if (!isDisabled(s, i)) {
         s.damaged.push(i);
-        s.eventCount++;
-        addLog(s, now, "Snow collapsed a hut roof. Its family is out in the cold.", "bad");
+        addLog(s, now, `Heavy snow caved in the ${s.town[i]} roof.`, "bad");
         return;
       }
     }
   }
-  const lost = s.res.population - Math.max(1, s.res.population * 0.8);
-  s.res.population = Math.max(1, s.res.population * 0.8);
-  s.eventCount++;
-  addLog(s, now, `A winter sickness spread. ${Math.round(lost)} villager(s) left.`, "bad");
+  if (kind === "fever" && !s.fever) {
+    s.fever = true;
+    addLog(s, now, "A fever spreads. The town grows at half speed until the thaw.", "bad");
+    return;
+  }
+  s.growth /= 2;
+  addLog(s, now, "A blizzard! Half the work toward the next building was lost.", "bad");
 }
