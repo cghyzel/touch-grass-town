@@ -159,9 +159,29 @@ undone when the player gets back outside.
 - **UI-5 Grass flow.** "Touch grass" opens the camera (file input with
   `capture="environment"`), runs the check and shows the result (GRS-8).
 - **UI-6 Debug mode.** With `?debug=1`, a game minute lasts 1 second and a debug panel
-  offers ±10 Warmth and +20 growth buttons.
+  offers ±10 Warmth and +20 growth buttons (and "Simulate update", PWA-3).
 - **UI-7 Help.** A "?" button in the top bar, labelled "How to play", opens a
   tooltip explaining the game: focus grows the town, each break needs a photo of real
   grass, a grass streak speeds growth, and skipping grass brings winter until the
   player gets back outside. The tooltip closes when the button is pressed again, on
   Escape, or on a tap anywhere outside it.
+
+## 8. Installable app (PWA)
+
+- **PWA-1 Manifest.** The site serves a web app manifest named "Touch Grass Town"
+  (short name "Grass Town") with `start_url` and `scope` set to the site's base path,
+  `display: standalone`, theme and background colours matching the parchment style,
+  and PNG icons at 192 and 512 pixels plus a 512-pixel maskable icon. An Apple touch
+  icon (180 pixels) is linked for iOS.
+- **PWA-2 Works offline.** A service worker caches the app's files. After one visit,
+  the app loads and runs with no network connection.
+- **PWA-3 Update prompt.** When a new version has been downloaded, a banner says
+  "A new version is ready" with a "Reload" button that switches to it. The old
+  version keeps running until the player chooses to reload. In debug mode (UI-6) a
+  "Simulate update" button shows the banner.
+- **PWA-4 Durable saves.** The app asks the browser to keep its storage persistent so
+  the save is not cleared automatically.
+- **PWA-5 Notifications through the service worker.** When notifications are enabled
+  and permitted, timer-end notifications are shown through the service worker
+  registration when one is active (required on Android), falling back to the page
+  Notification API otherwise.

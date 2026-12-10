@@ -8,10 +8,12 @@
       name="description"
       content="A pomodoro timer with a medieval town that only stays warm if you go outside and touch grass."
     />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏰</text></svg>"
-    />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Grass Town" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Touch Grass Town</title>
   </head>
   <body data-season="spring">
@@ -70,6 +72,16 @@
       <main class="town-wrap">
         <canvas id="town" aria-label="Your town"></canvas>
         <div class="banner" id="banner" hidden></div>
+        <div
+          class="update-banner"
+          id="update-banner"
+          data-testid="update-banner"
+          role="status"
+          hidden
+        >
+          <span>A new version is ready</span>
+          <button class="btn small" type="button">Reload</button>
+        </div>
       </main>
 
       <section class="sheet">

@@ -113,7 +113,8 @@ export function buildSettings(
       `<div class="debug" data-testid="debug-panel">Debug
         <button class="btn small" data-warm="-10">−10 Warmth</button>
         <button class="btn small" data-warm="10">+10 Warmth</button>
-        <button class="btn small" data-growth="20">+20 growth</button></div>`,
+        <button class="btn small" data-growth="20">+20 growth</button>
+        <button class="btn small" data-sim-update>Simulate update</button></div>`,
     );
   }
 

@@ -23,6 +23,17 @@ There is nothing to buy or manage. The medieval town builds itself.
 Everything is saved in your browser's local storage; nothing is uploaded anywhere.
 Photos are analysed on your device and never leave it.
 
+## Install it
+
+It's an installable web app (PWA) and works offline after the first visit.
+
+- **Android (Chrome):** open the link, then tap **Install app** (or menu → _Add to Home screen_).
+- **iPhone (Safari):** tap **Share** → **Add to Home Screen**. Notifications need iOS 16.4+
+  and only work from the installed app. The installed app has its own save, separate from Safari.
+
+When a new version is deployed, a banner offers to reload into it. Timer alerts only fire while
+the app is open: phones pause web apps in the background.
+
 ## Spec-driven development
 
 [`SPEC.md`](SPEC.md) is the source of truth. Every requirement has an ID such as

@@ -11,6 +11,9 @@ import { notify, requestNotifications } from "./ui/notify";
 import { buildSettings, renderLog, renderTownPanel, type PanelHooks } from "./ui/panels";
 import { addGrowth, rankOf, villagers } from "./core/town";
 import { renderTown } from "./ui/render-town";
+import { setupPwa } from "./pwa";
+
+const pwa = setupPwa();
 
 const debug = new URLSearchParams(location.search).get("debug") === "1";
 const clock: Clock = debug ? { minuteMs: 1000 } : REAL_CLOCK;
@@ -205,8 +208,11 @@ const hooks: PanelHooks = {
 const logSeen = { n: -1, last: -1 };
 buildSettings($("#settings-panel"), () => state, hooks, debug);
 $("#settings-panel").addEventListener("click", (e) => {
-  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-warm],[data-growth]");
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>(
+    "[data-warm],[data-growth],[data-sim-update]",
+  );
   if (!b) return;
+  if (b.dataset.simUpdate !== undefined) return pwa.showUpdate();
   if (b.dataset.warm) changeWarmth(state, Number(b.dataset.warm), Date.now());
   else addGrowth(state, Number(b.dataset.growth), Date.now());
   changed();
@@ -219,7 +225,7 @@ function update(): void {
     if (now - ev.at > 5 * clock.minuteMs) continue; // stale, from while the app was closed
     if (state.settings.sound) chime(ev.phase === "focus" ? "focus" : "break");
     if (state.settings.notifications) {
-      notify(
+      void notify(
         ev.phase === "focus" ? "Focus done — go touch grass! 🌱" : "Break's over",
         ev.phase === "focus"
           ? "Take a photo of real grass to warm your town."
