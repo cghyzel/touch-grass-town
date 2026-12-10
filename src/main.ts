@@ -164,6 +164,23 @@ $<HTMLInputElement>("#grass-input").addEventListener("change", async (e) => {
   changed();
 });
 
+// ---- Help tooltip (UI-7) ----
+const helpBtn = $<HTMLButtonElement>("#help-btn");
+const helpTip = $("#help-tooltip");
+const helpOpen = () => helpBtn.getAttribute("aria-expanded") === "true";
+function setHelp(open: boolean): void {
+  helpTip.hidden = !open;
+  helpBtn.setAttribute("aria-expanded", String(open));
+}
+helpBtn.addEventListener("click", () => setHelp(!helpOpen()));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && helpOpen()) setHelp(false);
+});
+document.addEventListener("pointerdown", (e) => {
+  const target = e.target as Node;
+  if (helpOpen() && !helpTip.contains(target) && !helpBtn.contains(target)) setHelp(false);
+});
+
 // ---- Tabs ----
 document.querySelectorAll<HTMLButtonElement>('[role="tab"]').forEach((tab) =>
   tab.addEventListener("click", () => {

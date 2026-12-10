@@ -58,8 +58,18 @@ button {
   background: var(--parchment);
   border-bottom: 3px double var(--line);
 }
+.topbar {
+  position: relative;
+}
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
 .title {
-  margin: 0 0 4px;
+  margin: 0;
   font-size: 1.05rem;
   font-variant: small-caps;
   letter-spacing: 0.06em;
@@ -411,4 +421,66 @@ dialog::backdrop {
   .tab-panels {
     height: 34dvh;
   }
+}
+
+/* Help */
+.help-btn {
+  position: absolute;
+  right: 12px;
+  top: calc(env(safe-area-inset-top) + 6px);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+}
+.help-btn[aria-expanded="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.help-tooltip {
+  position: absolute;
+  z-index: 10;
+  right: 10px;
+  top: calc(env(safe-area-inset-top) + 42px);
+  width: min(340px, calc(100vw - 20px));
+  max-height: 70dvh;
+  overflow-y: auto;
+  padding: 12px 14px;
+  background: var(--parchment);
+  border: 3px double var(--line);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(30, 22, 12, 0.3);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.help-tooltip::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  right: 14px;
+  border: 8px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--line);
+}
+.help-tooltip[hidden] {
+  display: none;
+}
+.help-tooltip h2 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+}
+.help-tooltip ol {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.help-tooltip li {
+  margin-bottom: 6px;
 }

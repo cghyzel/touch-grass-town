@@ -17,7 +17,48 @@
   <body data-season="spring">
     <div id="app">
       <header class="topbar">
-        <h1 class="title" data-testid="rank" id="rank">The Hamlet of Touchgrass</h1>
+        <div class="title-row">
+          <h1 class="title" data-testid="rank" id="rank">The Hamlet of Touchgrass</h1>
+          <button
+            class="help-btn"
+            id="help-btn"
+            type="button"
+            aria-label="How to play"
+            aria-expanded="false"
+            aria-controls="help-tooltip"
+          >
+            ?
+          </button>
+        </div>
+        <div
+          class="help-tooltip"
+          id="help-tooltip"
+          data-testid="help-tooltip"
+          role="tooltip"
+          hidden
+        >
+          <h2>How to play</h2>
+          <ol>
+            <li>
+              <b>Focus.</b> Start a focus session. While you focus, your town builds itself, and a
+              new building rises whenever enough growth adds up.
+            </li>
+            <li>
+              <b>Touch grass.</b> When the break starts, go outside and tap <i>Touch grass 📷</i> to
+              photograph real grass. It must be mostly green, taken during this break, and not a
+              photo you've used before.
+            </li>
+            <li>
+              <b>Keep a streak.</b> Each break in a row with grass makes the town grow 10% faster,
+              up to +50%. Summer adds another 25%.
+            </li>
+            <li>
+              <b>Beware winter.</b> Skip the grass and the town cools. Winter halves growth and
+              brings collapsed roofs, fevers and blizzards. In deep winter growth stops and
+              buildings freeze, until you get back outside and the thaw mends everything.
+            </li>
+          </ol>
+        </div>
         <div class="stats" data-testid="stats" id="stats"></div>
         <div class="warmth" data-testid="warmth" id="warmth" data-value="60">
           <span class="season" data-testid="season" id="season">🌱 Spring</span>

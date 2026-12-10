@@ -156,3 +156,35 @@ test("UI-6 SAV-4 SAV-5: growth raises buildings, persists across reload, then re
   await page.getByRole("tab", { name: "Town" }).click();
   await expect(page.getByTestId("next-building")).toContainText("Next: Cottage");
 });
+
+test("UI-7: the help button opens a how-to-play tooltip that closes three ways", async ({
+  page,
+}) => {
+  await freshGame(page);
+  const help = page.getByRole("button", { name: "How to play" });
+  const tip = page.getByTestId("help-tooltip");
+  await expect(help).toHaveAttribute("aria-expanded", "false");
+  await expect(tip).toBeHidden();
+
+  await help.click();
+  await expect(tip).toBeVisible();
+  await expect(help).toHaveAttribute("aria-expanded", "true");
+  await expect(tip).toContainText(/focus/i);
+  await expect(tip).toContainText(/grass/i);
+  await expect(tip).toContainText(/streak/i);
+  await expect(tip).toContainText(/winter/i);
+
+  await help.click();
+  await expect(tip).toBeHidden();
+
+  await help.click();
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+
+  await help.click();
+  await tip.click(); // tapping inside keeps it open
+  await expect(tip).toBeVisible();
+  await page.locator("canvas#town").click({ position: { x: 20, y: 20 } });
+  await expect(tip).toBeHidden();
+  await expect(help).toHaveAttribute("aria-expanded", "false");
+});

@@ -53,10 +53,7 @@ export function renderTownPanel(root: HTMLElement, s: GameState): void {
         ([id, n]) =>
           `<span>${BUILDINGS[id].emoji} ${n} ${BUILDINGS[id].name}${n > 1 ? "s" : ""}</span>`,
       )
-      .join("")}</div>
-    <p class="help">The town builds itself while you <b>focus</b>. On every break, go outside and
-    photograph real grass to keep it warm. Skip the grass and winter comes: growth slows, then
-    stops, and buildings freeze until you get back outside.</p>`;
+      .join("")}</div>`;
 }
 
 /** Chronicle tab. */

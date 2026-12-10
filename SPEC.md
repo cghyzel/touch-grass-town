@@ -160,3 +160,8 @@ undone when the player gets back outside.
   `capture="environment"`), runs the check and shows the result (GRS-8).
 - **UI-6 Debug mode.** With `?debug=1`, a game minute lasts 1 second and a debug panel
   offers ±10 Warmth and +20 growth buttons.
+- **UI-7 Help.** A "?" button in the top bar, labelled "How to play", opens a
+  tooltip explaining the game: focus grows the town, each break needs a photo of real
+  grass, a grass streak speeds growth, and skipping grass brings winter until the
+  player gets back outside. The tooltip closes when the button is pressed again, on
+  Escape, or on a tap anywhere outside it.
