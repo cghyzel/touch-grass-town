@@ -106,7 +106,10 @@ export function buildSettings(
       <label for="set-notify">Notify when a timer ends</label><input id="set-notify" type="checkbox" />
     </div>
     ${debug ? `<p class="help"><b>Debug mode:</b> a game minute lasts one second.</p>` : ""}
-    <p><button class="btn secondary small" id="reset">Reset game</button></p>`;
+    <p>
+      <button class="btn small" id="install-app" type="button" hidden>Install app</button>
+      <button class="btn secondary small" id="reset">Reset game</button>
+    </p>`;
   if (debug) {
     root.insertAdjacentHTML(
       "beforeend",

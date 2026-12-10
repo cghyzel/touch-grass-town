@@ -1,7 +1,7 @@
 /** Pure image analysis on RGBA pixel arrays (GRS-1 to GRS-5, GRS-8). */
 export type Pixels = Uint8ClampedArray | Uint8Array | number[];
 
-export const GREEN_THRESHOLD = 0.2;
+export const GREEN_THRESHOLD = 0.1;
 export const DUPLICATE_DISTANCE = 5;
 
 export function rgbToHsv(r: number, g: number, b: number): [number, number, number] {

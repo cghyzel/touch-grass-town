@@ -47,7 +47,7 @@
             </li>
             <li>
               <b>Touch grass.</b> When the break starts, go outside and tap <i>Touch grass 📷</i> to
-              photograph real grass. At least a fifth of it must be green, it must be taken during
+              photograph real grass. At least a tenth of it must be green, it must be taken during
               this break, and it can't be a photo you've used before.
             </li>
             <li>
@@ -76,15 +76,16 @@
       <main class="town-wrap">
         <canvas id="town" aria-label="Your town"></canvas>
         <div class="banner" id="banner" hidden></div>
-        <div
-          class="update-banner"
-          id="update-banner"
-          data-testid="update-banner"
-          role="status"
-          hidden
-        >
-          <span>A new version is ready</span>
-          <button class="btn small" type="button">Reload</button>
+        <div class="toasts">
+          <div class="toast" id="install-banner" data-testid="install-banner" role="status" hidden>
+            <span class="install-text">Install Touch Grass Town</span>
+            <button class="btn small" type="button" data-install>Install</button>
+            <button class="btn small secondary" type="button" data-later>Not now</button>
+          </div>
+          <div class="toast" id="update-banner" data-testid="update-banner" role="status" hidden>
+            <span>A new version is ready</span>
+            <button class="btn small" type="button">Reload</button>
+          </div>
         </div>
       </main>
 

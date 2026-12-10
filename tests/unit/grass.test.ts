@@ -57,13 +57,13 @@ describe("Grass check", () => {
     expect(isGrassPixel(230, 255, 230)).toBe(false); // washed out, saturation 0.10
   });
 
-  it("GRS-3: passes when at least 20% of pixels are grass-green", () => {
+  it("GRS-3: passes when at least 10% of pixels are grass-green", () => {
     expect(greenRatio(mix(1))).toBe(1);
-    expect(greenRatio(mix(0.15))).toBeCloseTo(0.15);
-    expect(passesColour(greenRatio(mix(0.15)))).toBe(false);
-    expect(passesColour(greenRatio(mix(0.19)))).toBe(false);
+    expect(greenRatio(mix(0.05))).toBeCloseTo(0.05);
+    expect(passesColour(greenRatio(mix(0.05)))).toBe(false);
+    expect(passesColour(greenRatio(mix(0.09)))).toBe(false);
+    expect(passesColour(greenRatio(mix(0.1)))).toBe(true);
     expect(passesColour(greenRatio(mix(0.2)))).toBe(true);
-    expect(passesColour(greenRatio(mix(0.3)))).toBe(true);
   });
 
   it("GRS-4: computes a 64-bit average hash", () => {
@@ -107,7 +107,7 @@ describe("Grass check", () => {
     expect(submitGrassPhoto(s, { ...good, takenAt: T0 + 25 * MIN - 30_000 }, now).ok).toBe(true);
 
     const t = inBreak();
-    expect(submitGrassPhoto(t, { ...good, ratio: 0.1 }, now)).toEqual({
+    expect(submitGrassPhoto(t, { ...good, ratio: 0.05 }, now)).toEqual({
       ok: false,
       reason: "not-green",
     });

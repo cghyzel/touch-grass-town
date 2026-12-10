@@ -117,7 +117,7 @@ undone when the player gets back outside.
   and value is 0.10–0.97. The range covers dry yellow-green grass, blue-green
   grass and pale or shaded lawns.
 - **GRS-3 Green ratio.** The photo is centre-cropped, scaled to 64×64 and passes the
-  colour test if at least 20% of its pixels are grass-green.
+  colour test if at least 10% of its pixels are grass-green.
 - **GRS-4 Average hash.** Each photo gets a 64-bit average hash: scale to 8×8
   greyscale, then set a bit for each pixel brighter than the mean.
 - **GRS-5 No re-use.** A photo is rejected as a duplicate if its hash is within a
@@ -188,3 +188,17 @@ undone when the player gets back outside.
   and permitted, timer-end notifications are shown through the service worker
   registration when one is active (required on Android), falling back to the page
   Notification API otherwise.
+- **PWA-6 Install prompt.** When the browser offers installation (the
+  `beforeinstallprompt` event), the app suppresses the browser's own mini-infobar and
+  shows its own banner, "Install Touch Grass Town", with "Install" and "Not now".
+  "Install" opens the browser's install dialog; the banner then hides whatever the
+  player chose. The banner also hides once the app is installed (`appinstalled`).
+- **PWA-7 iPhone instructions.** iOS Safari has no install event, so on an iPhone or
+  iPad that is not running the installed app the banner instead says to tap Share,
+  then "Add to Home Screen", with a "Got it" button.
+- **PWA-8 Good timing, respected choices.** The install banner appears only after
+  the player has completed at least one focus session, and never during a focus
+  session. It never appears when the app is already running installed
+  (`display-mode: standalone`). "Not now" / "Got it" hides it for 14 days. Settings
+  shows an "Install app" button whenever installing is possible, which opens the
+  install dialog or the iPhone instructions regardless of that choice.

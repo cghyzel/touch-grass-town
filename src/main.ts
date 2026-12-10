@@ -13,8 +13,10 @@ import { buildSettings, renderLog, renderTownPanel, type PanelHooks } from "./ui
 import { addGrowth, rankOf, villagers } from "./core/town";
 import { renderTown } from "./ui/render-town";
 import { setupPwa } from "./pwa";
+import { setupInstall } from "./install";
 
 const pwa = setupPwa();
+const install = setupInstall();
 
 const debug = new URLSearchParams(location.search).get("debug") === "1";
 const clock: Clock = debug ? { minuteMs: 1000 } : REAL_CLOCK;
@@ -101,7 +103,7 @@ function renderTimer(now: number): void {
         ? t.photoAccepted
           ? "Grass touched ✓"
           : t.isLong
-            ? "Long break: go outside"
+            ? "Long break"
             : "Break: go outside"
         : "Ready";
 
@@ -210,10 +212,14 @@ const logSeen = { n: -1, last: -1 };
 buildSettings($("#settings-panel"), () => state, hooks, debug);
 $("#settings-panel").addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>(
-    "[data-warm],[data-growth],[data-sim-update]",
+    "[data-warm],[data-growth],[data-sim-update],#install-app",
   );
   if (!b) return;
   if (b.dataset.simUpdate !== undefined) return pwa.showUpdate();
+  if (b.id === "install-app") {
+    install.openInstall();
+    return update();
+  }
   if (b.dataset.warm) changeWarmth(state, Number(b.dataset.warm), Date.now());
   else addGrowth(state, Number(b.dataset.growth), Date.now());
   changed();
@@ -238,6 +244,7 @@ function update(): void {
   renderTimer(now);
   renderTownPanel($("#town-panel"), state);
   renderLog($("#log-panel"), state, logSeen);
+  install.render(state);
 }
 function changed(): void {
   update();

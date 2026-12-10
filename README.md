@@ -13,7 +13,7 @@ There is nothing to buy or manage. The medieval town builds itself.
   growth has built up: cottages, fields, a well, a windmill, a smithy, a tavern, a
   market, a chapel and watchtowers. A hamlet becomes a village, a town, then a city.
 - **Break** for 5 minutes: go outside and photograph real grass. The game checks
-  that at least 20% of the photo is grass-green (from dry yellow-green to shaded
+  that at least 10% of the photo is grass-green (from dry yellow-green to shaded
   blue-green), that it was taken during this break,
   and that it isn't a photo you've used before. Grass brings Warmth, and a streak of
   grass breaks makes the town grow up to 50% faster.
@@ -26,7 +26,9 @@ Photos are analysed on your device and never leave it.
 
 ## Install it
 
-It's an installable web app (PWA) and works offline after the first visit.
+It's an installable web app (PWA) and works offline after the first visit. After your
+first focus session it offers to install itself (or shows the steps on iPhone); you can
+also install it any time from Settings.
 
 - **Android (Chrome):** open the link, then tap **Install app** (or menu → _Add to Home screen_).
 - **iPhone (Safari):** tap **Share** → **Add to Home Screen**. Notifications need iOS 16.4+
