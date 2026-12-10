@@ -113,10 +113,11 @@ undone when the player gets back outside.
 
 - **GRS-1 HSV.** Pixels are converted from RGB to HSV (hue 0–360, saturation and
   value 0–1).
-- **GRS-2 Grass pixel.** A pixel is grass-green if hue is 65–170, saturation > 0.25
-  and value is 0.15–0.95.
+- **GRS-2 Grass pixel.** A pixel is grass-green if hue is 55–180, saturation > 0.15
+  and value is 0.10–0.97. The range covers dry yellow-green grass, blue-green
+  grass and pale or shaded lawns.
 - **GRS-3 Green ratio.** The photo is centre-cropped, scaled to 64×64 and passes the
-  colour test if at least 35% of its pixels are grass-green.
+  colour test if at least 20% of its pixels are grass-green.
 - **GRS-4 Average hash.** Each photo gets a 64-bit average hash: scale to 8×8
   greyscale, then set a bit for each pixel brighter than the mean.
 - **GRS-5 No re-use.** A photo is rejected as a duplicate if its hash is within a

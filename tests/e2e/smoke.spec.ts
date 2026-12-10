@@ -18,8 +18,8 @@ async function pngOf(page: Page, rgb: [number, number, number], seed: number): P
         const py = (x / 233280) * 128;
         ctx.fillStyle =
           i % 2
-            ? `rgb(${r * 0.5},${g * 0.6},${b * 0.5})`
-            : `rgb(${r},${Math.min(255, g * 1.2)},${b})`;
+            ? `rgb(${r * 0.6},${g * 0.6},${b * 0.6})`
+            : `rgb(${Math.min(255, r * 1.2)},${Math.min(255, g * 1.2)},${Math.min(255, b * 1.2)})`;
         ctx.fillRect(px, py, 24, 24);
       }
       return c.toDataURL("image/png").split(",")[1];

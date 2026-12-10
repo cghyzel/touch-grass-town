@@ -44,21 +44,26 @@ describe("Grass check", () => {
     expect(v).toBeCloseTo(128 / 255);
   });
 
-  it("GRS-2: recognises grass-green pixels", () => {
+  it("GRS-2: recognises a broad range of grass greens", () => {
     expect(isGrassPixel(...GRASS)).toBe(true);
+    expect(isGrassPixel(205, 200, 90)).toBe(true); // dry yellow-green, hue 57
+    expect(isGrassPixel(0, 120, 115)).toBe(true); // blue-green, hue 178
+    expect(isGrassPixel(140, 160, 130)).toBe(true); // pale, shaded lawn, saturation 0.19
+    expect(isGrassPixel(20, 30, 18)).toBe(true); // deep shade, value 0.12
     expect(isGrassPixel(...GREY)).toBe(false);
-    expect(isGrassPixel(255, 255, 0)).toBe(false); // yellow, hue 60
-    expect(isGrassPixel(5, 20, 5)).toBe(false); // too dark
-    expect(isGrassPixel(200, 255, 200)).toBe(false); // washed out
-    expect(isGrassPixel(0, 120, 120)).toBe(false); // teal, hue 180
+    expect(isGrassPixel(210, 180, 140)).toBe(false); // sand, hue 34
+    expect(isGrassPixel(100, 150, 200)).toBe(false); // sky blue, hue 210
+    expect(isGrassPixel(5, 20, 5)).toBe(false); // too dark, value 0.08
+    expect(isGrassPixel(230, 255, 230)).toBe(false); // washed out, saturation 0.10
   });
 
-  it("GRS-3: passes when at least 35% of pixels are grass-green", () => {
+  it("GRS-3: passes when at least 20% of pixels are grass-green", () => {
     expect(greenRatio(mix(1))).toBe(1);
-    expect(greenRatio(mix(0.3))).toBeCloseTo(0.3);
-    expect(passesColour(greenRatio(mix(0.3)))).toBe(false);
-    expect(passesColour(greenRatio(mix(0.35)))).toBe(true);
-    expect(passesColour(greenRatio(mix(0.4)))).toBe(true);
+    expect(greenRatio(mix(0.15))).toBeCloseTo(0.15);
+    expect(passesColour(greenRatio(mix(0.15)))).toBe(false);
+    expect(passesColour(greenRatio(mix(0.19)))).toBe(false);
+    expect(passesColour(greenRatio(mix(0.2)))).toBe(true);
+    expect(passesColour(greenRatio(mix(0.3)))).toBe(true);
   });
 
   it("GRS-4: computes a 64-bit average hash", () => {
@@ -102,7 +107,7 @@ describe("Grass check", () => {
     expect(submitGrassPhoto(s, { ...good, takenAt: T0 + 25 * MIN - 30_000 }, now).ok).toBe(true);
 
     const t = inBreak();
-    expect(submitGrassPhoto(t, { ...good, ratio: 0.2 }, now)).toEqual({
+    expect(submitGrassPhoto(t, { ...good, ratio: 0.1 }, now)).toEqual({
       ok: false,
       reason: "not-green",
     });

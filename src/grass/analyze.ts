@@ -1,7 +1,7 @@
 /** Pure image analysis on RGBA pixel arrays (GRS-1 to GRS-5, GRS-8). */
 export type Pixels = Uint8ClampedArray | Uint8Array | number[];
 
-export const GREEN_THRESHOLD = 0.35;
+export const GREEN_THRESHOLD = 0.2;
 export const DUPLICATE_DISTANCE = 5;
 
 export function rgbToHsv(r: number, g: number, b: number): [number, number, number] {
@@ -23,7 +23,7 @@ export function rgbToHsv(r: number, g: number, b: number): [number, number, numb
 
 export function isGrassPixel(r: number, g: number, b: number): boolean {
   const [h, s, v] = rgbToHsv(r, g, b);
-  return h >= 65 && h <= 170 && s > 0.25 && v >= 0.15 && v <= 0.95;
+  return h >= 55 && h <= 180 && s > 0.15 && v >= 0.1 && v <= 0.97;
 }
 
 export function greenMask(px: Pixels): Uint8Array {

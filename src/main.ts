@@ -5,6 +5,7 @@ import { REAL_CLOCK, type Clock, type GameState } from "./core/state";
 import { advance } from "./core/tick";
 import { abandonFocus, endBreakEarly, startFocus } from "./core/timer";
 import { analyzePhoto, drawPreview } from "./grass/capture";
+import { GREEN_THRESHOLD } from "./grass/analyze";
 import { deserialize, serialize } from "./storage";
 import { chime, unlockAudio } from "./ui/audio";
 import { notify, requestNotifications } from "./ui/notify";
@@ -156,7 +157,7 @@ $<HTMLInputElement>("#grass-input").addEventListener("change", async (e) => {
       detail.textContent = `${pct}. +${res.warmth} Warmth, streak ${state.streak}.`;
     } else {
       verdict.textContent = REJECT_TEXT[res.reason];
-      detail.textContent = `${pct} (35% needed).`;
+      detail.textContent = `${pct} (${Math.round(GREEN_THRESHOLD * 100)}% needed).`;
     }
   } catch {
     preview.getContext("2d")!.clearRect(0, 0, preview.width, preview.height);

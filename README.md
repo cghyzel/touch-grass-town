@@ -13,7 +13,8 @@ There is nothing to buy or manage. The medieval town builds itself.
   growth has built up: cottages, fields, a well, a windmill, a smithy, a tavern, a
   market, a chapel and watchtowers. A hamlet becomes a village, a town, then a city.
 - **Break** for 5 minutes: go outside and photograph real grass. The game checks
-  that at least 35% of the photo is grass-green, that it was taken during this break,
+  that at least 20% of the photo is grass-green (from dry yellow-green to shaded
+  blue-green), that it was taken during this break,
   and that it isn't a photo you've used before. Grass brings Warmth, and a streak of
   grass breaks makes the town grow up to 50% faster.
 - **Skip the grass** and Warmth fades. Winter halves growth and brings hardship:
