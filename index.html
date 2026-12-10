@@ -3,25 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#2f5d3a" />
+    <meta name="theme-color" content="#3b2a1a" />
     <meta
       name="description"
-      content="A pomodoro idle town that only stays warm if you go outside and touch grass."
+      content="A pomodoro timer with a medieval town that only stays warm if you go outside and touch grass."
     />
     <link
       rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏰</text></svg>"
     />
     <title>Touch Grass Town</title>
   </head>
   <body data-season="spring">
     <div id="app">
       <header class="topbar">
-        <div class="resources" data-testid="resources" id="resources"></div>
+        <h1 class="title" data-testid="rank" id="rank">The Hamlet of Touchgrass</h1>
+        <div class="stats" data-testid="stats" id="stats"></div>
         <div class="warmth" data-testid="warmth" id="warmth" data-value="60">
           <span class="season" data-testid="season" id="season">🌱 Spring</span>
           <div class="thermo"><div class="thermo-fill" id="thermo-fill"></div></div>
-          <span class="warmth-num" id="warmth-num">60</span>
+          <span class="warmth-num" id="warmth-num">60°</span>
         </div>
       </header>
 
@@ -45,12 +46,12 @@
         <input id="grass-input" type="file" accept="image/*" capture="environment" hidden />
 
         <nav class="tabs" role="tablist">
-          <button role="tab" aria-selected="true" data-tab="build">Build</button>
-          <button role="tab" aria-selected="false" data-tab="log">Log</button>
+          <button role="tab" aria-selected="true" data-tab="town">Town</button>
+          <button role="tab" aria-selected="false" data-tab="log">Chronicle</button>
           <button role="tab" aria-selected="false" data-tab="settings">Settings</button>
         </nav>
         <div class="tab-panels">
-          <div role="tabpanel" data-panel="build" id="build-panel"></div>
+          <div role="tabpanel" data-panel="town" id="town-panel"></div>
           <div role="tabpanel" data-panel="log" id="log-panel" hidden></div>
           <div role="tabpanel" data-panel="settings" id="settings-panel" hidden></div>
         </div>

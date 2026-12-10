@@ -7,15 +7,18 @@ outside and **touch grass**.
 
 ## How it works
 
-- **Focus** for 25 minutes: your town works twice as hard and you earn a Focus token.
+There is nothing to buy or manage. The medieval town builds itself.
+
+- **Focus** for 25 minutes: the town grows, and a new building rises whenever enough
+  growth has built up: cottages, fields, a well, a windmill, a smithy, a tavern, a
+  market, a chapel and watchtowers. A hamlet becomes a village, a town, then a city.
 - **Break** for 5 minutes: go outside and photograph real grass. The game checks
   that at least 35% of the photo is grass-green, that it was taken during this break,
-  and that it isn't a photo you've used before. Grass brings Warmth and Sunlight.
-- **Skip the grass** and Warmth fades. Winter halves production, huts burn wood,
-  and hardship strikes: frozen wells, sickness, collapsed roofs. In deep winter
-  buildings freeze solid. Get back outside and the thaw repairs everything.
-- Spend Gold, Wood, Sunlight and Focus tokens on huts, farms, markets, parks and a
-  Town hall that unlocks more.
+  and that it isn't a photo you've used before. Grass brings Warmth, and a streak of
+  grass breaks makes the town grow up to 50% faster.
+- **Skip the grass** and Warmth fades. Winter halves growth and brings hardship:
+  collapsed roofs, fevers, blizzards. In deep winter growth stops and buildings
+  freeze solid. Get back outside and the thaw mends everything.
 
 Everything is saved in your browser's local storage; nothing is uploaded anywhere.
 Photos are analysed on your device and never leave it.
@@ -41,7 +44,7 @@ npm run spec:coverage
 npm run lint
 ```
 
-`?debug=1` makes a game minute last one second and adds Warmth controls in Settings.
+`?debug=1` makes a game minute last one second and adds Warmth and growth controls in Settings.
 Debug mode uses its own save slot.
 
 | Path          | What's there                                                           |

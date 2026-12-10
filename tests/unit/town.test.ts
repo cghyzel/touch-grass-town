@@ -10,6 +10,7 @@ import {
 } from "../../src/core/town";
 import { startFocus } from "../../src/core/timer";
 import { advance } from "../../src/core/tick";
+import type { BuildingId } from "../../src/core/state";
 import { MIN, T0, clock, game, give } from "./helpers";
 
 describe("Town growth", () => {
@@ -77,7 +78,7 @@ describe("Town growth", () => {
 
   it("GRW-5: buildings follow the medieval progression, then cycle", () => {
     const s = game();
-    const order = [];
+    const order: BuildingId[] = [];
     for (let i = 0; i < 22; i++) {
       order.push(nextBuilding(s));
       s.town.push(nextBuilding(s));

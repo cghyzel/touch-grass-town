@@ -4,7 +4,7 @@ import { addLog, isDisabled, type BuildingId, type GameState } from "./state";
 export const BUILDINGS: Record<BuildingId, { name: string; emoji: string }> = {
   cottage: { name: "Cottage", emoji: "🏠" },
   field: { name: "Field", emoji: "🌾" },
-  well: { name: "Well", emoji: "🪣" },
+  well: { name: "Well", emoji: "💧" },
   windmill: { name: "Windmill", emoji: "🌬️" },
   smithy: { name: "Smithy", emoji: "⚒️" },
   tavern: { name: "Tavern", emoji: "🍺" },

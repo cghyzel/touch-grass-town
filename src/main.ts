@@ -1,6 +1,5 @@
 import "./style.css";
 import { submitGrassPhoto, REJECT_TEXT } from "./core/grass-rules";
-import { housing, productionPerMinute } from "./core/economy";
 import { changeWarmth, seasonOf, type Season } from "./core/seasons";
 import { REAL_CLOCK, type Clock, type GameState } from "./core/state";
 import { advance } from "./core/tick";
@@ -9,7 +8,8 @@ import { analyzePhoto, drawPreview } from "./grass/capture";
 import { deserialize, serialize } from "./storage";
 import { chime, unlockAudio } from "./ui/audio";
 import { notify, requestNotifications } from "./ui/notify";
-import { BuildPanel, RES_ICON, buildSettings, fmt, renderLog, type PanelHooks } from "./ui/panels";
+import { buildSettings, renderLog, renderTownPanel, type PanelHooks } from "./ui/panels";
+import { addGrowth, rankOf, villagers } from "./core/town";
 import { renderTown } from "./ui/render-town";
 
 const debug = new URLSearchParams(location.search).get("debug") === "1";
@@ -47,20 +47,17 @@ const SEASON_LABEL: Record<Season, string> = {
 
 // ---- Top bar ----
 function renderTop(): void {
-  const p = productionPerMinute(state);
-  const rate = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(1)}/m`;
-  const r = state.res;
+  $("#rank").textContent = `The ${rankOf(state.town.length)} of Touchgrass`;
   const cells: [string, string, string][] = [
-    [RES_ICON.gold, fmt(r.gold), rate(p.gold)],
-    [RES_ICON.wood, fmt(r.wood), rate(p.wood)],
-    [RES_ICON.food, fmt(r.food), rate(p.food - r.population * 0.5)],
-    [RES_ICON.population, `${Math.floor(r.population)}/${housing(state)}`, "people"],
-    [RES_ICON.sunlight, fmt(r.sunlight), `streak ${state.streak}`],
-    [RES_ICON.focus, fmt(r.focus), "focus"],
+    ["👥", String(villagers(state)), "villagers"],
+    ["🏘️", String(state.town.length), "buildings"],
+    ["🔥", String(state.streak), "streak"],
+    ["🌿", String(state.grassTouched), "grass"],
+    ["🍅", String(state.timer.completedFocus), "focuses"],
   ];
-  $("#resources").innerHTML = cells
+  $("#stats").innerHTML = cells
     .map(
-      ([i, v, sub]) => `<div class="res"><span>${i} <b>${v}</b></span><small>${sub}</small></div>`,
+      ([i, v, sub]) => `<div class="stat"><span>${i} <b>${v}</b></span><small>${sub}</small></div>`,
     )
     .join("");
   const season = seasonOf(state.warmth);
@@ -71,12 +68,12 @@ function renderTop(): void {
   $("#thermo-fill").style.width = `${state.warmth}%`;
 
   const banner = $("#banner");
-  const out = state.frozen.length + state.damaged.length + (state.wellsFrozen ? 1 : 0);
+  const out = state.frozen.length + state.damaged.length;
   const msg =
     season === "deep"
-      ? `Deep winter: ${out} building(s) out of action. Touch grass!`
+      ? `Deep winter: growth has stopped. ${out} building(s) out of action. Touch grass!`
       : season === "winter"
-        ? "Winter: production halved and huts burn wood."
+        ? "Winter: the town grows at half speed."
         : "";
   banner.hidden = !msg;
   banner.textContent = msg;
@@ -153,7 +150,7 @@ $<HTMLInputElement>("#grass-input").addEventListener("change", async (e) => {
     const pct = `${Math.round(r.ratio * 100)}% green`;
     if (res.ok) {
       verdict.textContent = "🌿 You touched grass!";
-      detail.textContent = `${pct}. +${res.warmth} Warmth, +${res.sunlight} Sunlight.`;
+      detail.textContent = `${pct}. +${res.warmth} Warmth, streak ${state.streak}.`;
     } else {
       verdict.textContent = REJECT_TEXT[res.reason];
       detail.textContent = `${pct} (35% needed).`;
@@ -181,7 +178,6 @@ document.querySelectorAll<HTMLButtonElement>('[role="tab"]').forEach((tab) =>
 
 const hooks: PanelHooks = {
   changed: () => changed(),
-  now: () => Date.now(),
   reset: () => {
     state = deserialize(null, Date.now());
     controlsKey = "";
@@ -189,14 +185,13 @@ const hooks: PanelHooks = {
   },
   requestNotifications,
 };
-const buildPanel = new BuildPanel($("#build-panel"), hooks);
 const logSeen = { n: -1, last: -1 };
 buildSettings($("#settings-panel"), () => state, hooks, debug);
 $("#settings-panel").addEventListener("click", (e) => {
-  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-warm],[data-gift]");
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-warm],[data-growth]");
   if (!b) return;
   if (b.dataset.warm) changeWarmth(state, Number(b.dataset.warm), Date.now());
-  else for (const k of ["gold", "wood", "food", "sunlight", "focus"] as const) state.res[k] += 500;
+  else addGrowth(state, Number(b.dataset.growth), Date.now());
   changed();
 });
 
@@ -217,7 +212,7 @@ function update(): void {
   }
   renderTop();
   renderTimer(now);
-  buildPanel.render(state);
+  renderTownPanel($("#town-panel"), state);
   renderLog($("#log-panel"), state, logSeen);
 }
 function changed(): void {

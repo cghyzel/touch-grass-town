@@ -1,146 +1,76 @@
-import {
-  BUILDINGS,
-  activeCount,
-  buy,
-  canAfford,
-  costOf,
-  isUnlocked,
-  townHallCost,
-  upgradeTownHall,
-  type Cost,
-} from "../core/buildings";
-import { BUILDING_IDS, type BuildingId, type GameState, type Resources } from "../core/state";
+import { seasonMultiplier, seasonOf } from "../core/seasons";
+import type { BuildingId, GameState } from "../core/state";
 import { updateSettings } from "../core/timer";
-
-export const RES_ICON: Record<keyof Resources, string> = {
-  gold: "💰",
-  wood: "🌲",
-  food: "🍞",
-  population: "👥",
-  sunlight: "☀️",
-  focus: "🎯",
-};
-
-export const fmt = (n: number) =>
-  n >= 1e6
-    ? `${(n / 1e6).toFixed(1)}M`
-    : n >= 1e4
-      ? `${(n / 1e3).toFixed(1)}k`
-      : `${Math.floor(n)}`;
-
-function costHtml(s: GameState, cost: Cost): string {
-  return (Object.entries(cost) as [keyof Resources, number][])
-    .map(
-      ([k, v]) => `<span class="${s.res[k] >= v ? "" : "short"}">${RES_ICON[k]} ${fmt(v)}</span>`,
-    )
-    .join("");
-}
+import { BUILDINGS, growthPerFocusMinute, nextBuilding, nextCost } from "../core/town";
 
 export interface PanelHooks {
   changed: () => void;
-  now: () => number;
   reset: () => void;
   requestNotifications: () => Promise<boolean>;
 }
 
-/** Build tab (UI-4). Rows are created once per unlock level and then updated in place. */
-export class BuildPanel {
-  private key = "";
-  private state!: GameState;
-  constructor(
-    private root: HTMLElement,
-    private hooks: PanelHooks,
-  ) {}
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-  render(s: GameState): void {
-    const unlocked = BUILDING_IDS.filter((id) => isUnlocked(s, id));
-    const key = `${s.townHall}|${unlocked.join(",")}`;
-    if (key !== this.key) {
-      this.key = key;
-      this.root.innerHTML = "";
-      this.root.append(this.townHallCard());
-      for (const id of unlocked) this.root.append(this.card(id));
-      const locked = BUILDING_IDS.filter((id) => !isUnlocked(s, id));
-      if (locked.length) {
-        const note = document.createElement("p");
-        note.className = "locked-note";
-        const tier = Math.min(...locked.map((id) => BUILDINGS[id].tier));
-        note.textContent = `🔒 ${locked
-          .filter((id) => BUILDINGS[id].tier === tier)
-          .map((id) => BUILDINGS[id].name)
-          .join(", ")} unlock at Town hall tier ${tier}.`;
-        this.root.append(note);
-      }
-    }
-    this.update(s);
+/** Town tab (UI-4): progress to the next building and what is speeding or slowing growth. */
+export function renderTownPanel(root: HTMLElement, s: GameState): void {
+  const next = nextBuilding(s);
+  const cost = nextCost(s);
+  const rate = growthPerFocusMinute(s);
+  const season = seasonOf(s.warmth);
+  const mods: { text: string; kind: "good" | "bad" | "" }[] = [];
+  const sm = seasonMultiplier(season);
+  if (sm !== 1) {
+    const label = season === "deep" ? "Deep winter" : season[0].toUpperCase() + season.slice(1);
+    mods.push({ text: `${label} ×${sm}`, kind: sm > 1 ? "good" : "bad" });
   }
-
-  private townHallCard(): HTMLElement {
-    const el = document.createElement("div");
-    el.className = "card";
-    el.dataset.testid = "build-townhall";
-    el.innerHTML = `<div class="emoji">🏛️</div>
-      <div><div class="name">Town hall</div><div class="desc"></div><div class="cost"></div></div>
-      <button class="btn small">Upgrade</button>`;
-    el.querySelector("button")!.addEventListener("click", () => {
-      if (upgradeTownHall(this.state, this.hooks.now())) this.hooks.changed();
+  if (s.streak > 0)
+    mods.push({
+      text: `Grass streak ${s.streak} ×${(1 + 0.1 * Math.min(s.streak, 5)).toFixed(1)}`,
+      kind: "good",
     });
-    return el;
-  }
+  if (s.fever) mods.push({ text: "Fever ×0.5", kind: "bad" });
+  const out = s.frozen.length + s.damaged.length;
+  if (out) mods.push({ text: `${out} building(s) frozen or damaged`, kind: "bad" });
+  if (!mods.length)
+    mods.push({ text: "No modifiers: touch grass on breaks to build a streak", kind: "" });
 
-  private card(id: BuildingId): HTMLElement {
-    const def = BUILDINGS[id];
-    const el = document.createElement("div");
-    el.className = "card";
-    el.dataset.testid = `build-${id}`;
-    el.innerHTML = `<div class="emoji">${def.emoji}</div>
-      <div><div class="name">${def.name} <span class="owned"></span></div>
-      <div class="desc">${def.description}</div><div class="cost"></div></div>
-      <button class="btn small">Build</button>`;
-    el.querySelector("button")!.addEventListener("click", () => {
-      if (buy(this.state, id, this.hooks.now())) this.hooks.changed();
-    });
-    return el;
-  }
+  const tally = new Map<BuildingId, number>();
+  for (const b of s.town) tally.set(b, (tally.get(b) ?? 0) + 1);
 
-  private update(s: GameState): void {
-    this.state = s;
-    const th = this.root.querySelector<HTMLElement>('[data-testid="build-townhall"]')!;
-    const next = townHallCost(s.townHall + 1);
-    th.querySelector(".desc")!.textContent = next
-      ? `Tier ${s.townHall} → ${s.townHall + 1}: unlocks buildings, +25% Gold`
-      : `Tier ${s.townHall} (max). +${s.townHall * 25}% Gold`;
-    th.querySelector(".cost")!.innerHTML = next ? costHtml(s, next) : "";
-    const thBtn = th.querySelector("button")!;
-    thBtn.disabled = !next || !canAfford(s, next);
-    thBtn.hidden = !next;
-
-    for (const id of BUILDING_IDS) {
-      const el = this.root.querySelector<HTMLElement>(`[data-testid="build-${id}"]`);
-      if (!el) continue;
-      const cost = costOf(s, id);
-      const active = activeCount(s, id);
-      const owned = s.buildings[id];
-      el.querySelector(".owned")!.textContent =
-        `· Owned ${owned}${owned > active ? ` (${owned - active} out of action)` : ""}`;
-      el.querySelector(".cost")!.innerHTML = costHtml(s, cost);
-      el.querySelector("button")!.disabled = !canAfford(s, cost);
-    }
-  }
+  root.innerHTML = `
+    <div class="next" data-testid="next-building">
+      <div class="emoji">${BUILDINGS[next].emoji}</div>
+      <div>
+        <div class="name">Next: ${BUILDINGS[next].name}</div>
+        <div class="bar"><div style="width:${Math.min(100, (s.growth / cost) * 100)}%"></div></div>
+        <div class="small-muted">${Math.floor(s.growth)} / ${cost} growth ·
+          ${rate > 0 ? `+${rate.toFixed(2)} per minute of focus` : "growth has stopped in the deep cold"}</div>
+      </div>
+    </div>
+    <div class="mods">${mods.map((m) => `<span class="mod ${m.kind}">${esc(m.text)}</span>`).join("")}</div>
+    <div class="tally">${[...tally]
+      .map(
+        ([id, n]) =>
+          `<span>${BUILDINGS[id].emoji} ${n} ${BUILDINGS[id].name}${n > 1 ? "s" : ""}</span>`,
+      )
+      .join("")}</div>
+    <p class="help">The town builds itself while you <b>focus</b>. On every break, go outside and
+    photograph real grass to keep it warm. Skip the grass and winter comes: growth slows, then
+    stops, and buildings freeze until you get back outside.</p>`;
 }
 
-/** Log tab. */
+/** Chronicle tab. */
 export function renderLog(
   root: HTMLElement,
   s: GameState,
-  lastRendered: { n: number; last: number },
+  seen: { n: number; last: number },
 ): void {
   const last = s.log.at(-1)?.t ?? 0;
-  if (lastRendered.n === s.log.length && lastRendered.last === last) return;
-  lastRendered.n = s.log.length;
-  lastRendered.last = last;
+  if (seen.n === s.log.length && seen.last === last) return;
+  seen.n = s.log.length;
+  seen.last = last;
   if (!s.log.length) {
-    root.innerHTML = `<p class="help">Nothing has happened yet. Start a focus session!</p>`;
+    root.innerHTML = `<p class="help">The chronicle is empty. Start a focus session!</p>`;
     return;
   }
   root.innerHTML = "";
@@ -156,19 +86,19 @@ export function renderLog(
   }
 }
 
-/** Settings tab (TMR-7, SAV-5). */
+type NumKey = "focusMinutes" | "breakMinutes" | "longBreakMinutes" | "longBreakEvery";
+
+/** Settings tab (TMR-7, SAV-5, UI-6). */
 export function buildSettings(
   root: HTMLElement,
   s: () => GameState,
   hooks: PanelHooks,
   debug: boolean,
 ): void {
-  const num = (
-    id: string,
-    label: string,
-    key: "focusMinutes" | "breakMinutes" | "longBreakMinutes" | "longBreakEvery",
-  ) =>
-    `<label for="${id}">${label}</label><input id="${id}" type="number" min="1" max="${key === "longBreakEvery" ? 12 : 120}" data-key="${key}" />`;
+  const num = (id: string, label: string, key: NumKey) =>
+    `<label for="${id}">${label}</label><input id="${id}" type="number" min="1" max="${
+      key === "longBreakEvery" ? 12 : 120
+    }" data-key="${key}" />`;
   root.innerHTML = `
     <div class="settings-grid">
       ${num("set-focus", "Focus minutes", "focusMinutes")}
@@ -178,10 +108,7 @@ export function buildSettings(
       <label for="set-sound">Chime when a timer ends</label><input id="set-sound" type="checkbox" />
       <label for="set-notify">Notify when a timer ends</label><input id="set-notify" type="checkbox" />
     </div>
-    <p class="help"><b>How to play.</b> Focus to make your town productive and earn Focus tokens.
-    When a break starts, go outside and photograph real grass. Grass brings Warmth and Sunlight.
-    Skip the grass and Warmth fades: winter brings cold, sickness and frozen buildings,
-    until you get back outside. ${debug ? "<br><b>Debug mode:</b> a game minute lasts one second." : ""}</p>
+    ${debug ? `<p class="help"><b>Debug mode:</b> a game minute lasts one second.</p>` : ""}
     <p><button class="btn secondary small" id="reset">Reset game</button></p>`;
   if (debug) {
     root.insertAdjacentHTML(
@@ -189,7 +116,7 @@ export function buildSettings(
       `<div class="debug" data-testid="debug-panel">Debug
         <button class="btn small" data-warm="-10">−10 Warmth</button>
         <button class="btn small" data-warm="10">+10 Warmth</button>
-        <button class="btn small" data-gift>+500 everything</button></div>`,
+        <button class="btn small" data-growth="20">+20 growth</button></div>`,
     );
   }
 
@@ -197,8 +124,7 @@ export function buildSettings(
   const sync = () => {
     const st = s();
     inputs.forEach((i) => {
-      if (document.activeElement !== i)
-        i.value = String(st.settings[i.dataset.key as keyof typeof st.settings]);
+      if (document.activeElement !== i) i.value = String(st.settings[i.dataset.key as NumKey]);
     });
     root.querySelector<HTMLInputElement>("#set-sound")!.checked = st.settings.sound;
     root.querySelector<HTMLInputElement>("#set-notify")!.checked = st.settings.notifications;
@@ -207,7 +133,7 @@ export function buildSettings(
     i.addEventListener("change", () => {
       const v = Number(i.value);
       if (Number.isFinite(v)) updateSettings(s(), { [i.dataset.key!]: v });
-      i.value = String(s().settings[i.dataset.key as "focusMinutes"]);
+      i.value = String(s().settings[i.dataset.key as NumKey]);
       hooks.changed();
     }),
   );
@@ -222,7 +148,7 @@ export function buildSettings(
     hooks.changed();
   });
   root.querySelector("#reset")!.addEventListener("click", () => {
-    if (confirm("Start a brand new town? Everything will be lost.")) {
+    if (confirm("Found a brand new town? Everything will be lost.")) {
       hooks.reset();
       sync();
     }

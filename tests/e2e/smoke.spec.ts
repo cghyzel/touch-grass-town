@@ -55,13 +55,15 @@ const warmth = (page: Page) =>
     .getAttribute("data-value")
     .then((v) => Number(v));
 
-test("UI-1: mobile layout has resources, thermometer, town and tabs", async ({ page }) => {
+test("UI-1: medieval layout has rank, stats, thermometer, town and tabs", async ({ page }) => {
   await freshGame(page);
-  await expect(page.getByTestId("resources")).toBeVisible();
+  await expect(page.getByTestId("rank")).toHaveText("The Hamlet of Touchgrass");
+  await expect(page.getByTestId("stats")).toContainText("villagers");
+  await expect(page.getByTestId("stats")).toContainText("streak");
   await expect(page.getByTestId("warmth")).toBeVisible();
   await expect(page.getByTestId("season")).toHaveText(/spring/i);
   await expect(page.locator("canvas#town")).toBeVisible();
-  for (const name of ["Build", "Log", "Settings"]) {
+  for (const name of ["Town", "Chronicle", "Settings"]) {
     await expect(page.getByRole("tab", { name })).toBeVisible();
   }
 });
@@ -121,26 +123,36 @@ test("UI-3 UI-6: debug warmth controls drive the season", async ({ page }) => {
   await expect(page.getByTestId("debug-panel")).toHaveCount(0);
 });
 
-test("UI-4 SAV-4 SAV-5: build, persist across reload, then reset", async ({ page }) => {
+test("UI-4: the town tab shows the next building and has nothing to buy", async ({ page }) => {
   await freshGame(page);
-  await page.getByRole("tab", { name: "Build" }).click();
-  const lumber = page.getByTestId("build-lumber");
-  await expect(lumber).toContainText("Lumber mill");
-  await expect(lumber).toContainText("25");
-  await expect(page.getByTestId("build-market")).toHaveCount(0);
-  await lumber.getByRole("button", { name: "Build" }).click();
-  await expect(lumber).toContainText("Owned 1");
-  // Gold is now 5: a Hut (18 Gold) cannot be afforded.
-  await expect(page.getByTestId("build-hut").getByRole("button", { name: "Build" })).toBeDisabled();
+  const next = page.getByTestId("next-building");
+  await expect(next).toContainText("Next: Cottage");
+  await expect(next).toContainText("0 / 10 growth");
+  await expect(next).toContainText("+1.00 per minute of focus");
+  await expect(page.getByRole("button", { name: /^(Build|Buy|Upgrade)$/ })).toHaveCount(0);
+  await page.getByRole("tab", { name: "Settings" }).click();
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "−10 Warmth" }).click();
+  await page.getByRole("tab", { name: "Town" }).click();
+  await expect(page.locator(".mods")).toContainText("Winter ×0.5");
+});
+
+test("UI-6 SAV-4 SAV-5: growth raises buildings, persists across reload, then resets", async ({
+  page,
+}) => {
+  await freshGame(page);
+  await page.getByRole("tab", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "+20 growth" }).click();
+  await page.getByRole("tab", { name: "Town" }).click();
+  await expect(page.getByTestId("next-building")).toContainText("Next: Well");
+  await expect(page.getByTestId("stats")).toContainText("3");
 
   await page.waitForTimeout(5_500);
   await page.reload();
-  await page.getByRole("tab", { name: "Build" }).click();
-  await expect(page.getByTestId("build-lumber")).toContainText("Owned 1");
+  await expect(page.getByTestId("next-building")).toContainText("Next: Well");
 
   await page.getByRole("tab", { name: "Settings" }).click();
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Reset game" }).click();
-  await page.getByRole("tab", { name: "Build" }).click();
-  await expect(page.getByTestId("build-lumber")).toContainText("Owned 0");
+  await page.getByRole("tab", { name: "Town" }).click();
+  await expect(page.getByTestId("next-building")).toContainText("Next: Cottage");
 });
