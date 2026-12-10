@@ -13,7 +13,7 @@ export interface BuildingDef {
 export const BUILDINGS: Record<BuildingId, BuildingDef> = {
   hut: {
     name: "Hut",
-    emoji: "🛖",
+    emoji: "🏠",
     description: "Houses 4 villagers",
     cost: { gold: 15, wood: 10 },
     tier: 0,

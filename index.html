@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2f5d3a" />
+    <meta
+      name="description"
+      content="A pomodoro idle town that only stays warm if you go outside and touch grass."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>"
+    />
+    <title>Touch Grass Town</title>
+  </head>
+  <body data-season="spring">
+    <div id="app">
+      <header class="topbar">
+        <div class="resources" data-testid="resources" id="resources"></div>
+        <div class="warmth" data-testid="warmth" id="warmth" data-value="60">
+          <span class="season" data-testid="season" id="season">🌱 Spring</span>
+          <div class="thermo"><div class="thermo-fill" id="thermo-fill"></div></div>
+          <span class="warmth-num" id="warmth-num">60</span>
+        </div>
+      </header>
+
+      <main class="town-wrap">
+        <canvas id="town" aria-label="Your town"></canvas>
+        <div class="banner" id="banner" hidden></div>
+      </main>
+
+      <section class="sheet">
+        <div class="timer">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="52" />
+            <circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="52" />
+          </svg>
+          <div class="timer-center">
+            <div class="phase-label" id="phase-label">Ready</div>
+            <div class="countdown" data-testid="countdown" id="countdown">25:00</div>
+          </div>
+        </div>
+        <div class="controls" id="controls"></div>
+        <input id="grass-input" type="file" accept="image/*" capture="environment" hidden />
+
+        <nav class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="build">Build</button>
+          <button role="tab" aria-selected="false" data-tab="log">Log</button>
+          <button role="tab" aria-selected="false" data-tab="settings">Settings</button>
+        </nav>
+        <div class="tab-panels">
+          <div role="tabpanel" data-panel="build" id="build-panel"></div>
+          <div role="tabpanel" data-panel="log" id="log-panel" hidden></div>
+          <div role="tabpanel" data-panel="settings" id="settings-panel" hidden></div>
+        </div>
+      </section>
+    </div>
+
+    <dialog id="grass-dialog">
+      <div data-testid="grass-result" id="grass-result">
+        <canvas id="grass-preview" width="192" height="192"></canvas>
+        <p class="grass-verdict" id="grass-verdict"></p>
+        <p class="grass-detail" id="grass-detail"></p>
+      </div>
+      <button id="grass-close" class="btn">Close</button>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
