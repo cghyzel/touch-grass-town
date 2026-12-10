@@ -5,6 +5,8 @@ outside and **touch grass**.
 
 **Play:** https://cghyzel.github.io/touch-grass-town/ (works best on a phone)
 
+<img src="docs/demo.gif" width="320" alt="A focus session starting: the timer counts down while villagers walk the village and a new cottage is raised.">
+
 ## How it works
 
 There is nothing to buy or manage. The medieval town builds itself.
