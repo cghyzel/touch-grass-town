@@ -43,9 +43,10 @@ when the player gets back outside.
 - **TMR-7 Durations are configurable.** Focus, break and long-break minutes and the
   long-break interval can be changed in Settings. Values are whole numbers clamped
   to 1–120 minutes (interval 1–12). Changes apply to the next phase started.
-- **TMR-8 Phase-end events.** Each phase end produces a `phaseEnded` event (with the
-  phase that ended) so the UI can play a chime and, if permitted, show a browser
-  notification.
+- **TMR-8 Phase-end events.** Each phase that runs out of time produces a
+  `phaseEnded` event (with the phase that ended and when) so the UI can play a chime
+  and, if permitted, show a browser notification. Phases ended by the player
+  (TMR-4 early end, TMR-6) produce no event.
 
 ## 2. Economy (ECO)
 
