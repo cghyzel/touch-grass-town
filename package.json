@@ -1,6 +1,8 @@
 {
   "name": "touch-grass-town",
   "private": true,
+  "license": "MIT",
+  "author": "Chris Ghyzel (https://cghyzel.github.io/)",
   "version": "0.1.0",
   "type": "module",
   "description": "A pomodoro idle town-builder that makes you go outside and touch grass.",

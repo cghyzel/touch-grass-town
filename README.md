@@ -71,3 +71,7 @@ Debug mode uses its own save slot.
 
 Pushes to `main` run lint, spec coverage, unit and end-to-end tests, then deploy to
 GitHub Pages.
+
+## License
+
+[MIT](LICENSE) © 2026 [Chris Ghyzel](https://cghyzel.github.io/)
